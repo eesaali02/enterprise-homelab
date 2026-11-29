@@ -423,3 +423,28 @@ Test-NetConnection 10.10.10.10 -Port 3389
 DC01 logged **5152** for each dropped attempt, from `10.10.20.50` (WS01) to port 3389. TCP retries the connection, so one test produced several events. This confirms the firewall rules from GPO 3 are enforced and that dropped traffic is logged.
 
 ![Event 5152 on DC01](screenshots/gp04-dc01-5152-drops.png)
+
+## GPO 5: GPO_All_PSLogging (PowerShell logging)
+
+**Goal:** Record the actual code PowerShell runs, including obfuscated or Base64-encoded commands that attackers use to hide activity.
+
+**Linked to:** `CORP/Computers` and `Domain Controllers`
+
+**Computer Configuration → Policies → Administrative Templates → Windows Components → Windows PowerShell**
+
+| Setting | Value | Event |
+|---|---|---|
+| Turn on PowerShell Script Block Logging | Enabled (invocation logging off, to reduce noise) | 4104 |
+| Turn on Module Logging | Enabled, module names: `*` | 4103 |
+| Turn on PowerShell Transcription | Not configured (revisit with SIEM) | — |
+
+### Test: Encoded command 
+
+Ran a harmless Base64-encoded command on WS01 (`powershell.exe -EncodedCommand ...`), then compared the two logs:
+
+- **4688 (process creation):** only the unreadable Base64 string.
+- **4104 (script block):** the decoded code in plain text: `Write-Output "lab-test: decoded by script block logging"`.
+
+PowerShell logs the script after decoding it, so encoding a command hides it from the command line but not from Script Block Logging.
+
+![4688 vs 4104 for an encoded command](screenshots/gp05-encoded-4688-vs-4104.png)
