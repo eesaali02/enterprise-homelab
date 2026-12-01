@@ -540,3 +540,13 @@ Added the Phase 2 machines to the ServiceNow CMDB and modeled Active Directory a
 - **Off-host backups** of AD (system state), not just checkpoints.
 
 In this lab, a second DC is a possible later addition. For now the risk is accepted and documented, with checkpoints and GPO backups as the recovery plan.
+
+## Knowledge articles
+
+Published in the ServiceNow knowledge base for helpdesk use:
+
+| KB | Title | Covers |
+|---|---|---|
+| KB0010004 | How to join a Windows computer to the corp.lab.internal domain | Network prerequisites, DNS requirement, rename and join in one step, OU placement, troubleshooting |
+| KB0010007 | Helpdesk password reset and account unlock procedure | Identity verification, unlock vs. reset, password policy, AdminSDHolder limits, logging the reset |
+
