@@ -448,3 +448,31 @@ Ran a harmless Base64-encoded command on WS01 (`powershell.exe -EncodedCommand .
 PowerShell logs the script after decoding it, so encoding a command hides it from the command line but not from Script Block Logging.
 
 ![4688 vs 4104 for an encoded command](screenshots/gp05-encoded-4688-vs-4104.png)
+
+## GPO 6: GPO_Users_DriveMaps (Finance drive mapping)
+
+**Goal:** Map the Finance share as F: for Finance staff only, without per-user setup.
+
+**Linked to:** `CORP/Users` (user setting, so it's linked where the user accounts are)
+
+**User Configuration → Preferences → Windows Settings → Drive Maps**
+
+| Setting | Value |
+|---|---|
+| Action | Update (creates or fixes the drive, never deletes it) |
+| Location | `\\DC01\Finance` |
+| Drive letter / label | F: / Finance |
+| Run in logged-on user's security context | Yes |
+| Item-level targeting | User in group `CORP\GG_Finance_Staff` |
+
+### Test 
+
+| User | Department | F: mapped? | GPO applied? |
+|---|---|---|---|
+| sarah.khan | Finance | Yes | Yes |
+| buzz.lightyear | IT | No | Yes |
+
+The GPO applies to every user in the OU, and item-level targeting decides per item whether it runs. So `gpresult` showing a GPO as applied doesn't mean every setting in it took effect. New Finance hires get the drive as soon as they're added to `GG_Finance_Staff`.
+
+![Finance user: F: mapped](screenshots/gp06-drivemap-finance-user.png)
+![Non-Finance user: no drive](screenshots/gp06-drivemap-non-finance-user.png)
