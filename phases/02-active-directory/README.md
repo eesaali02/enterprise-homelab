@@ -507,3 +507,15 @@ Event **4625** recorded Status **`0xC000015B`** ("not granted the requested logo
 ![Event 4625 with 0xC000015B](screenshots/gp07-event-4625-0xc000015b.png)
 
 **Note:** the svc-web password was reset during this task after the original password database was lost. Before resetting a service account, confirm which services use it, because the reset breaks any service still using the old password.
+
+## Task 11: Backup and close-out
+
+**GPO backup:** backed up all 9 GPOs (7 custom + 2 default) in GPMC with **Back Up All** to `C:\GPOBackups\2026-12-01`, then copied the backup off DC01 to the host and the external drive. A backup stored only on the DC would be lost with the DC. Backups don't include GPO links, so the "Linked to" sections in this doc are part of the recovery record.
+
+![GPO backups](screenshots/gpo-backups.png)
+
+**GPO reports:** HTML reports of each custom GPO are in [`configs/gpo-reports/`](../../configs/gpo-reports/), checked for secrets before committing.
+
+**Checkpoint:** took a production (VSS) checkpoint of DC01 (`CHG-GPO-baseline-complete-2026-12-01`) and deleted the outdated pre-promotion checkpoint, which would have rolled back the entire domain.
+
+**Change closed:** all 7 Change Tasks closed. The change was closed as **Successful with issues**: GPO_All_Audit wasn't initially applied to the Domain Controllers OU. This was found in testing, fixed, and applied to the later GPOs.
