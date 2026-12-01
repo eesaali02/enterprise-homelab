@@ -519,3 +519,24 @@ Event **4625** recorded Status **`0xC000015B`** ("not granted the requested logo
 **Checkpoint:** took a production (VSS) checkpoint of DC01 (`CHG-GPO-baseline-complete-2026-12-01`) and deleted the outdated pre-promotion checkpoint, which would have rolled back the entire domain.
 
 **Change closed:** all 7 Change Tasks closed. The change was closed as **Successful with issues**: GPO_All_Audit wasn't initially applied to the Domain Controllers OU. This was found in testing, fixed, and applied to the later GPOs.
+
+## Task 12: CMDB update
+
+Added the Phase 2 machines to the ServiceNow CMDB and modeled Active Directory as a service, so the impact of an outage is visible.
+
+**New CIs:** DC01 (Windows Server), WS01, MGMT01, GUEST01 (Computer). Each is *Virtualized by* HOST01 and *Connects to* its VLAN network CI from Phase 1. A demo CI also named DC01 was renamed `DC01-demo` to avoid duplicates.
+
+**Service CI:** `Active Directory - corp.lab.internal`
+- AD *Depends on* DC01
+- WS01 and MGMT01 *Depend on* AD (GUEST01 is not domain-joined, so it doesn't)
+
+![DC01 dependency map](screenshots/cmdb-dc01-dependency-map.png)
+
+**Impact analysis:** if HOST01 or DC01 fails, AD goes down and neither workstation can log users on. DC01 and HOST01 are both single points of failure.
+
+**How a real company would fix this:**
+- **A second domain controller,** ideally on a different host. AD replicates between DCs automatically, so if one fails, users still log on through the other. Clients get both DCs as DNS servers.
+- **More than one Hyper-V host** (a cluster), so VMs can move to another host if one fails.
+- **Off-host backups** of AD (system state), not just checkpoints.
+
+In this lab, a second DC is a possible later addition. For now the risk is accepted and documented, with checkpoints and GPO backups as the recovery plan.
