@@ -476,3 +476,34 @@ The GPO applies to every user in the OU, and item-level targeting decides per it
 
 ![Finance user: F: mapped](screenshots/gp06-drivemap-finance-user.png)
 ![Non-Finance user: no drive](screenshots/gp06-drivemap-non-finance-user.png)
+
+## GPO 7: GPO_All_DenySvcLogon (service account logon restrictions)
+
+**Goal:** Stop service accounts from being used to sign in. If a service account password is stolen (e.g. through Kerberoasting), it can't be used for a desktop or RDP session.
+
+**Linked to:** `CORP/Computers` and `Domain Controllers`. User rights are enforced by each computer, so the GPO is linked where the computers are, not where the service accounts are.
+
+**Group:** `GG_Service_Accounts` (Global, Security), containing `svc-web`. New service accounts are protected as soon as they're added to the group.
+
+**Computer Configuration → Policies → Windows Settings → Security Settings → Local Policies → User Rights Assignment**
+
+| Right | Value |
+|---|---|
+| Deny log on locally | `CORP\GG_Service_Accounts` |
+| Deny log on through Remote Desktop Services | `CORP\GG_Service_Accounts` |
+
+"Log on as a service" and "Log on as a batch job" are left alone, since service accounts need them.
+
+The gMSA isn't in the group: its 240-character password is generated and rotated by AD and nobody knows it, so it can't be used for an interactive logon.
+
+### Test 
+
+Signed in to WS01 as `CORP\svc-web` with the correct password. Windows refused: *"The sign-in method you're trying to use isn't allowed."*
+
+![svc-web logon denied](screenshots/gp07-svc-web-logon-denied.png)
+
+Event **4625** recorded Status **`0xC000015B`** ("not granted the requested logon type") with Logon Type 2. Compared with `0xC000006A` (wrong password), this status means **the correct password was used**. In a real environment, that would mean the account's password is compromised and must be reset.
+
+![Event 4625 with 0xC000015B](screenshots/gp07-event-4625-0xc000015b.png)
+
+**Note:** the svc-web password was reset during this task after the original password database was lost. Before resetting a service account, confirm which services use it, because the reset breaks any service still using the old password.
